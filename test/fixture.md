@@ -7,11 +7,14 @@
 	- コードブロック
 	  ```txt
 	  いい感じに表示させたい
+	  折り返さずに横にスクロールする長い行。折り返さずに横にスクロールする長い行。折り返さずに横にスクロールする長い行。
+
+	  	タブで字下げした行 the quick brown fox jumps over the lazy dog the quick brown fox jumps over the lazy dog
 	  ```
 		- インデントもできるように
 	- ```js
 	  if (a) {
-	    b();
+	    b('a long argument that does not fit in the width of the editor', 'another long argument', 12345);
 	  }
 	  ```
 	1. 番号付き
@@ -37,6 +40,7 @@
 
 ```txt
 普通のコードブロック
+普通のコードブロックの長い行 the quick brown fox jumps over the lazy dog the quick brown fox jumps over the lazy dog
 ```
 
 ```

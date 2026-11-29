@@ -172,3 +172,30 @@
 	color: var(--text-normal);
 	background-color: transparent;
 }
+
+/* コードブロックの行は折り返さず、行ごとの横スクロールの箱（src/code-scroll.ts）でブロックごとに揃えて動かす */
+/* 箱は行の内容の中にあるので、背景・縦線・行の左の余白は動かない */
+.markdown-source-view.mod-cm6 .nbi-scroll {
+	display: inline-block;
+	box-sizing: border-box;
+	width: 100%;
+	vertical-align: top;
+	white-space: pre;
+	overflow-x: auto;
+	overflow-y: hidden;
+	text-indent: 0;
+	scrollbar-width: none;
+}
+
+/* 同じブロックで、いちばん長い行と同じだけスクロールできるようにする（カーソルの分も少し空ける）。 */
+/* 箱の padding で足すと、箱の幅を超えた分だけ箱が広がるので、中身の後ろに空の要素を置く */
+.markdown-source-view.mod-cm6 .nbi-scroll::after {
+	content: '';
+	display: inline-block;
+	width: calc(var(--nbi-scroll-pad, 0px) + 2px);
+}
+
+/* スクロールバーはブロックの最後の行にだけ出す */
+.markdown-source-view.mod-cm6 .nbi-scroll.nbi-scroll-last {
+	scrollbar-width: thin;
+}

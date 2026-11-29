@@ -1,10 +1,16 @@
 import type { EditorState, Range } from '@codemirror/state';
-import { StateEffect } from '@codemirror/state';
+import { StateEffect, StateField } from '@codemirror/state';
 import type { DecorationSet, ViewUpdate } from '@codemirror/view';
 import { Decoration, EditorView, ViewPlugin, WidgetType } from '@codemirror/view';
 import { editorLivePreviewField, Notice } from 'obsidian';
 import type { ScanResult, Target } from './scan';
 import { activeIndent, indentStarts, scan } from './scan';
+
+/** 文書を読んだ結果。このプラグインと横スクロール（src/code-scroll.ts）で共有する */
+export const scanField = StateField.define<ScanResult>({
+	create: (state) => scan(state.doc.toJSON(), state.tabSize),
+	update: (value, tr) => (tr.docChanged ? scan(tr.state.doc.toJSON(), tr.state.tabSize) : value),
+});
 
 // 親の本文の開始位置を測り直したことを知らせる
 const remeasured = StateEffect.define<null>();
@@ -55,7 +61,7 @@ class Guides extends WidgetType {
 	}
 }
 
-function isLivePreview(state: EditorState): boolean {
+export function isLivePreview(state: EditorState): boolean {
 	return state.field(editorLivePreviewField, false) ?? false;
 }
 
@@ -75,13 +81,14 @@ class NestedBlockIndentView {
 	decorations: DecorationSet = Decoration.none;
 	/** カーソルが中に入らないようにする範囲（隠した行頭の空白） */
 	atomic: DecorationSet = Decoration.none;
-	private result: ScanResult;
+	private get result(): ScanResult {
+		return this.view.state.field(scanField);
+	}
 	/** 親の項目の記号ごとの、本文の開始位置とインデントの縦線の位置 */
 	private readonly layouts = new Map<string, Layout>();
 	private destroyed = false;
 
 	constructor(private readonly view: EditorView) {
-		this.result = this.scan();
 		this.build();
 		this.measure();
 		// コピーボタンは Obsidian がボタン自体で click を受けるので、その前に capture で受ける
@@ -93,7 +100,6 @@ class NestedBlockIndentView {
 	update(update: ViewUpdate) {
 		const modeChanged = isLivePreview(update.startState) !== isLivePreview(update.state);
 		const measured = update.transactions.some((tr) => tr.effects.some((e) => e.is(remeasured)));
-		if (update.docChanged) this.result = this.scan();
 		if (
 			update.docChanged ||
 			update.viewportChanged ||
@@ -175,11 +181,6 @@ class NestedBlockIndentView {
 			if (t.last) break;
 		}
 		return lines.join('\n');
-	}
-
-	private scan(): ScanResult {
-		const { state } = this.view;
-		return scan(state.doc.toJSON(), state.tabSize);
 	}
 
 	private build() {

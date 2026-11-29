@@ -34,10 +34,22 @@ export interface Item {
 	prefix: string;
 }
 
+/** コードブロックの中身の行（フェンスの行を除く。箇条書きの外のブロックも含む）。横スクロールの箱を付ける */
+export interface CodeLine {
+	line: number;
+	/** 箱の開始位置（行頭からの文字数。箇条書きの中では隠す行頭の空白の後ろ） */
+	from: number;
+	/** ブロックの開くフェンスの行番号 */
+	block: number;
+	/** ブロックの最後の、空でない行か（スクロールバーを出す） */
+	last?: boolean;
+}
+
 export interface ScanResult {
 	targets: Target[];
 	/** すべての項目の行（本文の開始位置を測るため） */
 	items: Item[];
+	code: CodeLine[];
 }
 
 interface ListItem {
@@ -54,6 +66,8 @@ interface Fence {
 	hideCols: number;
 	/** 中の行の頭に置く空白 */
 	indent: string;
+	/** 開くフェンスの行番号 */
+	line: number;
 }
 
 const ITEM_RE = /^([ \t]*)([-*+]|\d{1,9}[.)])([ \t]+|$)/;
@@ -99,6 +113,7 @@ function quoteMarker(text: string, from: number): number {
 export function scan(lines: readonly string[], tabSize: number): ScanResult {
 	const targets: Target[] = [];
 	const items: Item[] = [];
+	const code: CodeLine[] = [];
 	const stack: ListItem[] = [];
 	let fence: Fence | null = null;
 	let start = 0;
@@ -118,9 +133,10 @@ export function scan(lines: readonly string[], tabSize: number): ScanResult {
 
 		if (fence) {
 			const parent = fence.parent;
-			// 箇条書きの外のコードブロックは、閉じるまで読み飛ばす
+			// 箇条書きの外のコードブロックは、横スクロールの行だけを集めて、閉じるまで読み飛ばす
 			if (!parent) {
 				if (isClosingFence(body, fence)) fence = null;
+				else code.push({ line, from: 0, block: fence.line });
 				continue;
 			}
 			// 親の本文より浅い行が来たら、コードブロックも項目も終わる
@@ -130,11 +146,13 @@ export function scan(lines: readonly string[], tabSize: number): ScanResult {
 				fence = null;
 			} else {
 				const closing = isClosingFence(body, fence);
+				const hide = charsForColumns(text, fence.hideCols, tabSize);
+				if (!closing) code.push({ line, from: hide, block: fence.line });
 				targets.push({
 					line,
 					kind: 'code',
 					parent: parent.prefix,
-					hide: charsForColumns(text, fence.hideCols, tabSize),
+					hide,
 					indent: fence.indent,
 					markerFrom: 0,
 					marker: 0,
@@ -165,7 +183,7 @@ export function scan(lines: readonly string[], tabSize: number): ScanResult {
 			// 続きの行は、記号の幅の分だけ空白で字下げする（例 `\t- ```js` なら `\t  `）
 			const indent = (m[1] ?? '') + ' '.repeat(item.contentCol - item.indentCol);
 			if (f) {
-				fence = { char: f.charAt(0), len: f.length, parent: item, hideCols: item.contentCol, indent };
+				fence = { char: f.charAt(0), len: f.length, parent: item, hideCols: item.contentCol, indent, line };
 				targets.push({
 					line,
 					kind: 'code-item',
@@ -200,12 +218,12 @@ export function scan(lines: readonly string[], tabSize: number): ScanResult {
 		const parent = stack[stack.length - 1];
 		const f = FENCE_RE.exec(body)?.[1];
 		if (!parent) {
-			if (f) fence = { char: f.charAt(0), len: f.length, parent: null, hideCols: 0, indent: '' };
+			if (f) fence = { char: f.charAt(0), len: f.length, parent: null, hideCols: 0, indent: '', line };
 			continue;
 		}
 
 		if (f) {
-			fence = { char: f.charAt(0), len: f.length, parent, hideCols: cols, indent: space };
+			fence = { char: f.charAt(0), len: f.length, parent, hideCols: cols, indent: space, line };
 			targets.push({
 				line,
 				kind: 'code',
@@ -233,7 +251,17 @@ export function scan(lines: readonly string[], tabSize: number): ScanResult {
 	}
 
 	markQuoteRuns(targets);
-	return { targets, items };
+	markCodeLast(code, lines);
+	return { targets, items, code };
+}
+
+// ブロックごとに、最後の空でない行に印を付ける
+function markCodeLast(code: CodeLine[], lines: readonly string[]) {
+	const last = new Map<number, CodeLine>();
+	for (const c of code) {
+		if ((lines[c.line - 1] ?? '').length > c.from) last.set(c.block, c);
+	}
+	for (const c of last.values()) c.last = true;
 }
 
 // 続いた引用の行（`- > ...` と、そのすぐ下のノート行の `> ...` を含む）をかたまりとし、最初と最後の行に印を付ける

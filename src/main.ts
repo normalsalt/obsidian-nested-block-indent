@@ -1,8 +1,9 @@
 import { Plugin } from 'obsidian';
-import { nestedBlockIndent } from './live-preview';
+import { codeScroll } from './code-scroll';
+import { nestedBlockIndent, scanField } from './live-preview';
 
 export default class NestedBlockIndentPlugin extends Plugin {
 	onload() {
-		this.registerEditorExtension(nestedBlockIndent);
+		this.registerEditorExtension([scanField, nestedBlockIndent, codeScroll]);
 	}
 }
