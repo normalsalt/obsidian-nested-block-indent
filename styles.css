@@ -90,9 +90,18 @@
 	font-size: var(--code-size);
 }
 
-/* 上の余白の分だけ、言語名とコピーボタンを下げる */
+/* 言語名とコピーボタンは、小さくして、背景の右上の角に置く */
+/* （Obsidian のままだと、ボタンがフェンスの行より高く、コードの1行目にかかる） */
 .markdown-source-view.mod-cm6 .cm-line.nbi-code.nbi-first .code-block-flair {
-	top: calc(6px + var(--nbi-gap));
+	--icon-size: var(--icon-xs);
+	display: flex;
+	align-items: center;
+	/* 背景の上端と右端から同じだけ離す（見える文字とアイコンまでは約 7px）。 */
+	/* ボタンの高さ（16px）は、フェンスの行（21px）から上の空きを引いた分に収め、コードの1行目にかけない */
+	top: calc(var(--nbi-gap) + 5px);
+	right: 5px;
+	padding: 1px 2px;
+	line-height: 14px;
 }
 
 /* `- ```js` の行の Obsidian の縦線は、コードの小さい文字に合わせてずれるので消す（.nbi-guide で描く） */
