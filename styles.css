@@ -6,6 +6,12 @@
 	--nbi-gap: var(--size-4-2);
 }
 
+/* コードの行には、Obsidian が箇条書きの行に付ける上下の余白（--list-spacing）を付けない。 */
+/* 箇条書きの外のコードブロックと行の高さを揃える（かたまりの前後の余白は、下の .nbi-first / .nbi-last で付ける） */
+.markdown-source-view.mod-cm6 .cm-line.nbi-code {
+	padding-block: 0 !important;
+}
+
 .markdown-source-view.mod-cm6 .cm-line.nbi-first {
 	padding-block-start: var(--nbi-gap) !important;
 }
@@ -74,6 +80,8 @@
 .markdown-source-view.mod-cm6 .cm-line.nbi-code-item {
 	font-family: inherit;
 	font-size: inherit;
+	/* 行の高さは、ほかのフェンスの行（コードの文字）と同じにする */
+	line-height: calc(var(--line-height-normal) * var(--code-size));
 }
 
 .markdown-source-view.mod-cm6 .nbi-fence-text {
