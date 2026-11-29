@@ -14,7 +14,7 @@ In Live Preview, Obsidian draws a code block or a quote inside a list from the l
 	  > or on the lines below it
 ````
 
-Long lines in code blocks don't wrap. Each code block scrolls sideways as a whole, like in Reading view. This applies to all code blocks, not only those inside lists.
+Long lines in code blocks don't wrap. Each code block scrolls sideways as a whole, like in Reading view. This applies to all code blocks, not only those inside lists, and code blocks outside lists get the same spacing as those inside them.
 
 Reading view and Source mode are not changed. The plugin only changes how lines are drawn. It doesn't modify your notes, and the text you select or copy is the same as in the file.
 
@@ -31,7 +31,7 @@ Code blocks and quotes inside a list also get two small helpers:
 
 - Fenced code blocks (```` ``` ```` and `~~~`) on the lines below a list item, or starting on the item line itself (`- ```txt`)
 - Quotes (`> ...`) on the lines below a list item, or on the item line itself (`- > ...`). Wrapped lines keep the line on the left.
-- Horizontal scrolling for every fenced code block, inside or outside a list (except code blocks inside quotes)
+- Horizontal scrolling and the same spacing for every fenced code block, inside or outside a list (except code blocks inside quotes)
 - Bullet (`-` `*` `+`), numbered (`1.` `1)`), and task (`- [ ]`) lists, indented with tabs or spaces, at any depth
 
 The background of a code block and the line on the left of a quote start where the item's text starts. The indentation guides of the parent items continue past the block, and there is a little space above and below it.

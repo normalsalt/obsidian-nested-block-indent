@@ -38,6 +38,8 @@ interface Layout {
 	guides: number[];
 }
 
+const TOP_LEVEL: Layout = { x: 0, guides: [] };
+
 // 行頭の空白を隠すと Obsidian のインデントの縦線も消えるので、親の行と同じ位置に描く。
 // Obsidian の `.cm-indent::before` と同じく枠線で描く（グラデーションだと端数の位置で薄い線がにじんで消える）
 // active は、Obsidian が .cm-active-indent で明るく描くのと同じ縦線の番号（なければ -1）
@@ -173,7 +175,8 @@ class NestedBlockIndentView {
 		const n = doc.lineAt(pos).number;
 		const i = targets.findIndex((t) => t.line === n);
 		const start = targets[i];
-		if (!start?.first || (start.kind !== 'code' && start.kind !== 'code-item')) return null;
+		// 箇条書きの外のコードブロックは、字下げがないので Obsidian に任せる
+		if (!start?.first || start.parent === '' || (start.kind !== 'code' && start.kind !== 'code-item')) return null;
 		const lines: string[] = [];
 		for (const t of targets.slice(i + 1)) {
 			if (t.kind !== 'code' || t.first || t.closing || t.line > doc.lines) break;
@@ -212,7 +215,8 @@ class NestedBlockIndentView {
 				decos.push(plainLine.range(line.from));
 				continue;
 			}
-			const layout = this.layouts.get(t.parent);
+			// 箇条書きの外のコードブロックは、行の左端を親の本文の位置とする
+			const layout = t.parent === '' ? TOP_LEVEL : this.layouts.get(t.parent);
 			if (!layout) continue;
 
 			let cls = LINE_CLASS[t.kind];

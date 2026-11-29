@@ -11,7 +11,7 @@ export interface Target {
 	/** 1 から数えた行番号 */
 	line: number;
 	kind: TargetKind;
-	/** 親の項目の行頭の記号まで（例 `\t- `）。本文の開始位置を測るときのキー */
+	/** 親の項目の行頭の記号まで（例 `\t- `）。本文の開始位置を測るときのキー。箇条書きの外のコードブロックは空 */
 	parent: string;
 	/** 隠す行頭の空白の文字数 */
 	hide: number;
@@ -133,10 +133,12 @@ export function scan(lines: readonly string[], tabSize: number): ScanResult {
 
 		if (fence) {
 			const parent = fence.parent;
-			// 箇条書きの外のコードブロックは、横スクロールの行だけを集めて、閉じるまで読み飛ばす
+			// 箇条書きの外のコードブロックも、余白と背景を箇条書きの中と揃えるため、親の本文の位置を 0 として装飾する
 			if (!parent) {
-				if (isClosingFence(body, fence)) fence = null;
-				else code.push({ line, from: 0, block: fence.line });
+				const closing = isClosingFence(body, fence);
+				if (!closing) code.push({ line, from: 0, block: fence.line });
+				targets.push({ line, kind: 'code', parent: '', hide: 0, markerFrom: 0, marker: 0, last: closing, closing });
+				if (closing) fence = null;
 				continue;
 			}
 			// 親の本文より浅い行が来たら、コードブロックも項目も終わる
@@ -218,7 +220,10 @@ export function scan(lines: readonly string[], tabSize: number): ScanResult {
 		const parent = stack[stack.length - 1];
 		const f = FENCE_RE.exec(body)?.[1];
 		if (!parent) {
-			if (f) fence = { char: f.charAt(0), len: f.length, parent: null, hideCols: 0, indent: '', line };
+			if (f) {
+				fence = { char: f.charAt(0), len: f.length, parent: null, hideCols: 0, indent: '', line };
+				targets.push({ line, kind: 'code', parent: '', hide: 0, markerFrom: 0, marker: 0, first: true });
+			}
 			continue;
 		}
 
@@ -248,6 +253,12 @@ export function scan(lines: readonly string[], tabSize: number): ScanResult {
 		} else {
 			targets.push({ line, kind: 'plain', parent: parent.prefix, hide: 0, markerFrom: 0, marker: 0 });
 		}
+	}
+
+	// 閉じないまま文書が終わったコードブロックは、最後の行で終える
+	if (fence) {
+		const last = targets[targets.length - 1];
+		if (last) last.last = true;
 	}
 
 	markQuoteRuns(targets);
