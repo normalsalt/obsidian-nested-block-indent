@@ -141,12 +141,15 @@
 	color: transparent;
 }
 
-/* overflow: hidden の inline-block は下端がベースラインに揃い、行が高くなるので、上端に揃える */
+/* `>` に続く空白は、等幅の文字にして、その幅（1ch）だけ前（`>` の側）に重ねて、幅をなくす。 */
+/* 空白の直後のカーソルと、そこで変換中の文字が、本文の開始位置から文字の高さで出る。 */
+/* Obsidian はネイティブのカーソルを使うので、overflow: hidden の箱に入れるとカーソルと変換中の文字が隠れ、 */
+/* 置き換えで隠すとカーソルが文字の外に置かれて行の高さになる */
 .markdown-source-view.mod-cm6 .nbi-quote-space {
-	display: inline-block;
-	width: 0;
-	overflow: hidden;
-	vertical-align: top;
+	font-family: var(--font-monospace);
+	margin-inline-start: -1ch;
+	/* 等幅の文字の高さで行が高くならないようにする */
+	line-height: 0;
 }
 
 .markdown-source-view.mod-cm6 .cm-line.nbi-quote::after {
