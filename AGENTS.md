@@ -104,7 +104,7 @@ Live Preview で、箇条書きの中のコードブロックと引用を、親�
 - ノート行の引用の `>` と続く空白は、Obsidian が別々の要素（`.cm-indent-spacing` など）にする。2文字にまたがる装飾は要素ごとに分かれるので、幅を付けるなら1文字ずつ装飾する
 - Obsidian はネイティブのカーソル（`caret-color`）を使い、CodeMirror のカーソルの層は空のまま。カーソルと変換中の文字が `overflow: hidden` の要素の中に入ると隠れる（`> ` まで打った行末など）。`Decoration.replace` で文字を隠すと、その直後のカーソルは文字の外に置かれ、文字ではなく行の高さになる。幅をなくす空白は、等幅の文字にして `margin-inline-start: -1ch` で重ねる（`line-height: 0` で行の高さを変えない）
 - ノート行の `> ...` は `HyperMD-quote HyperMD-quote-lazy` になる。縦線は行の左端に出て、親の項目と揃わない
-- ノート行の引用のすぐ次の項目の行（`- コードブロック` など）にも、遅延継続（lazy continuation）として `HyperMD-quote HyperMD-quote-lazy` が付き、縦線が伸びてしまう（表示の決め事で止める）
+- ノート行の引用のすぐ次の項目の行（`- コードブロック` など）やフェンスの行（```` ```txt ```` や `- ```txt`）にも、遅延継続（lazy continuation）として `HyperMD-quote HyperMD-quote-lazy` が付き、縦線が伸びてしまう（表示の決め事で止める）。`- > ...` だけの1行は引用として解析されないので、次の行には付かない
 - 本文の開始位置は、項目の行のインラインの `padding-inline-start` をそのまま使う。ただし Obsidian はこの padding を行の中身から測るので、`- > ...` の行（`>` の幅まで含む）と、本文がまだない項目の行（記号の右の余白を含まない）では本文の開始位置と合わない。これらの行と、padding のない行（`- ```js`）は、行の要素の左端から本文の座標を測る。カーソルを置くと出る ``` の前には余白を空けているので、記号の側（`coordsAtPos(pos, -1)`）で測る。記号の要素（`.cm-formatting-list`）には右の余白（`margin-inline-end`、`-` で 4.8px）があり、Obsidian の padding はこれを含むので、測った値に足す。記号の種類（`\t- ` など）ごとに覚え、画面の外の親にも使う
 - Tab（Outliner の `indent-list` など）で項目を移すと、Obsidian は項目の行の padding を、途中の値（71px など）を経てから正しい値（100px など）に直す。行の高さは変わらず `geometryChanged` にならないので、測った値が変わったら落ち着くまで測り直す（カーソル移動でも測る）。Outliner のコマンドは `app.commands.executeCommandById('obsidian-outliner:indent-list')` で試せる
 - CodeMirror の測定は `requestAnimationFrame` で動くので、Obsidian のウィンドウが隠れている（`document.visibilityState` が `hidden`）と走らず、装飾が付かない。CLI で確かめるときはウィンドウを表示しておく

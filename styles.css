@@ -180,8 +180,9 @@
 	pointer-events: none;
 }
 
-/* Obsidian の縦線は消す。引用でない行に遅延継続で付いた引用の見た目も消す */
+/* Obsidian の縦線は消す。引用でない行（引用のすぐ次のフェンスの行を含む）に遅延継続で付いた引用の見た目も消す */
 .markdown-source-view.mod-cm6 .cm-line.nbi-quote.HyperMD-quote::before,
+.markdown-source-view.mod-cm6 .cm-line.nbi-code.HyperMD-quote::before,
 .markdown-source-view.mod-cm6 .cm-line.nbi-plain.HyperMD-quote::before {
 	display: none;
 }
